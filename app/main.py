@@ -1,14 +1,22 @@
 from fastapi import FastAPI
 
+from app.api.financial_routes import router
+from app.core.config import settings
+
+
 app = FastAPI(
-    title="FinSight AI",
+    title=settings.APP_NAME,
     description="Multi-Agent Financial Research Platform",
-    version="0.1.0"
+    version="0.2.0"
 )
+
+
+app.include_router(router)
 
 
 @app.get("/")
 def home():
+
     return {
         "message": "Welcome to FinSight AI"
     }
@@ -16,7 +24,8 @@ def home():
 
 @app.get("/health")
 def health_check():
+
     return {
         "status": "healthy",
-        "service": "FinSight AI"
+        "service": settings.APP_NAME
     }
