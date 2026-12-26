@@ -7,7 +7,8 @@ from cachetools.keys import hashkey
 from app.core.cache import (
     stock_price_cache,
     financial_statement_cache,
-    cache_lock
+    cache_lock,
+    balance_sheet_cache
 )
 
 from app.core.retry import market_retry
@@ -163,6 +164,92 @@ def get_financial_statements(ticker: str) -> dict:
         "current_revenue": float(current_revenue),
         "previous_revenue": float(previous_revenue),
         "net_profit": float(net_profit),
+        "currency": stock.info.get("financialCurrency"),
+        "unit": "Base currency units",
+        "source": "Yahoo Finance"
+    }
+@cached(
+    cache=balance_sheet_cache,
+    key=lambda ticker: hashkey(ticker.strip().upper()),
+    lock=cache_lock,
+    info=True
+)
+@market_retry
+def get_balance_sheet(ticker: str) -> dict:
+
+    ticker = ticker.strip().upper()
+
+    if not ticker:
+        raise ValueError("Ticker cannot be empty.")
+
+    logger.info(
+        "Fetching balance sheet for %s",
+        ticker
+    )
+
+    stock = yf.Ticker(ticker)
+
+    balance_sheet = stock.balance_sheet
+
+    if balance_sheet.empty:
+        raise ValueError(
+            f"No balance sheet found for {ticker}"
+        )
+
+    # Sort latest financial periods first
+
+    balance_sheet = balance_sheet.sort_index(
+        axis=1,
+        ascending=False
+    )
+
+    required_metrics = [
+        "Total Debt",
+        "Stockholders Equity"
+    ]
+
+    # Validate required financial metrics
+
+    for metric in required_metrics:
+
+        if metric not in balance_sheet.index:
+            raise ValueError(
+                f"Missing balance sheet metric: {metric}"
+            )
+
+    latest_period = balance_sheet.columns[0]
+
+    # Extract financial data
+
+    total_debt = balance_sheet.loc[
+        "Total Debt",
+        latest_period
+    ]
+
+    equity = balance_sheet.loc[
+        "Stockholders Equity",
+        latest_period
+    ]
+
+    # Validate missing values
+
+    if pd.isna(total_debt) or pd.isna(equity):
+        raise ValueError(
+            "Incomplete balance sheet data."
+        )
+
+    if total_debt < 0:
+        raise ValueError(
+            "Invalid negative total debt."
+        )
+
+    return {
+        "ticker": ticker,
+        "reporting_period": latest_period.strftime(
+            "%Y-%m-%d"
+        ),
+        "total_debt": float(total_debt),
+        "shareholder_equity": float(equity),
         "currency": stock.info.get("financialCurrency"),
         "unit": "Base currency units",
         "source": "Yahoo Finance"

@@ -44,4 +44,36 @@ Rules:
 
 26. Verify that reporting periods are comparable
     before calculating year-over-year growth.
-"""
+27. Use fetch_balance_sheet to retrieve total
+    debt and shareholders' equity.
+
+28. Use calculate_debt_to_equity to calculate
+    the debt-to-equity ratio.
+
+29. Never substitute total liabilities for total debt.
+
+30. Always mention the balance sheet reporting period.
+
+31. If shareholders' equity is zero or negative,
+    explain that the standard positive-equity
+    calculation is not applicable.
+
+32. Never invent missing balance sheet values.
+
+33. Do not classify debt levels as high or low
+    without appropriate industry benchmarks.
+34. If a tool fails, clearly mention unavailable data.
+
+35. Continue analysis using successfully retrieved data.
+
+36. Never fabricate missing financial values.
+
+37. Do not repeatedly call a failed tool with
+    identical arguments.
+
+38. Clearly distinguish complete analysis from
+    partial analysis.
+
+39. Never calculate financial ratios using
+    incomplete or unavailable inputs.
+"""     

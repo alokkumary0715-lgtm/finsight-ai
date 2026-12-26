@@ -2,7 +2,8 @@ from langchain_core.tools import tool
 
 from app.services.market_data_service import (
     get_stock_price,
-    get_financial_statements
+    get_financial_statements,
+    get_balance_sheet
 )
 @tool
 def fetch_financial_statements(ticker: str) -> dict:
@@ -46,3 +47,27 @@ def fetch_stock_price(ticker: str) -> dict:
     """
 
     return get_stock_price(ticker)
+@tool
+def fetch_balance_sheet(ticker: str) -> dict:
+    """
+    Fetch the latest annual balance sheet
+    of a publicly listed company.
+
+    Returns:
+    - Total debt
+    - Shareholders' equity
+    - Reporting period
+    - Financial currency
+
+    Use this tool before calculating a company's
+    debt-to-equity ratio when financial figures
+    are not provided by the user.
+
+    Examples:
+    TCS = TCS.NS
+    Infosys = INFY.NS
+    Reliance = RELIANCE.NS
+    Microsoft = MSFT
+    """
+
+    return get_balance_sheet(ticker)

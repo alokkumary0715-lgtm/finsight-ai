@@ -19,3 +19,7 @@ financial_statement_cache = TTLCache(
 
 # Thread safety
 cache_lock = RLock()
+balance_sheet_cache = TTLCache(
+    maxsize=500,
+    ttl=86400
+)
