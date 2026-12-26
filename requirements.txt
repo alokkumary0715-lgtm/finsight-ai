@@ -7,3 +7,7 @@ pytest
 langchain
 langchain-google-genai
 langgraph
+yfinance
+pandas
+cachetools
+tenacity
