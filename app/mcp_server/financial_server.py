@@ -1,5 +1,5 @@
 from mcp.server.fastmcp import FastMCP
-
+import argparse
 from app.services.market_data_service import (
     get_stock_price,
     get_financial_statements,
@@ -15,8 +15,13 @@ from app.tools.financial_tools import (
 
 # Initialize MCP Server
 
-mcp = FastMCP("FinSight Financial Server")
-
+mcp = FastMCP(
+    name="FinSight Financial Server",
+    host="127.0.0.1",
+    port=8001,
+    stateless_http=True,
+    json_response=True
+)
 
 # Tool 1: Stock Price
 
@@ -113,8 +118,113 @@ def calculate_debt_to_equity(
         "total_debt": total_debt,
         "shareholder_equity": shareholder_equity
     })
+@mcp.resource("finance://glossary")
+def financial_glossary() -> str:
+    """Provide definitions of financial metrics."""
+
+    return """
+    Revenue Growth:
+    Percentage change in revenue between
+    two comparable financial periods.
+
+    Net Profit Margin:
+    Net profit divided by total revenue
+    multiplied by 100.
+
+    Debt-to-Equity Ratio:
+    Total debt divided by shareholders' equity.
+
+    Market Capitalization:
+    Share price multiplied by total
+    outstanding shares.
+
+    EBITDA:
+    Earnings before interest, taxes,
+    depreciation and amortization.
+    """
+# Resource 2: Supported Companies
+
+@mcp.resource("finance://supported-companies")
+def supported_companies() -> str:
+    """Provide company ticker information."""
+
+    return """
+    Indian Companies:
+    TCS = TCS.NS
+    Infosys = INFY.NS
+    Reliance = RELIANCE.NS
+    Wipro = WIPRO.NS
+    HDFC Bank = HDFCBANK.NS
+
+    US Companies:
+    Apple = AAPL
+    Microsoft = MSFT
+    NVIDIA = NVDA
+    Tesla = TSLA
+    Amazon = AMZN
+    """
 
 
+# Prompt 1: Company Analysis
+
+@mcp.prompt()
+def company_analysis(company: str) -> str:
+    """Generate a financial analysis prompt."""
+
+    return f"""
+    Perform a financial analysis of {company}.
+
+    Include:
+    1. Latest available stock price
+    2. Annual revenue growth
+    3. Net profit margin
+    4. Debt-to-equity ratio
+    5. Financial reporting periods
+    6. Data sources
+    7. Data limitations
+
+    Use available financial tools.
+    Never fabricate financial figures.
+    """
+
+
+# Prompt 2: Company Comparison
+
+@mcp.prompt()
+def compare_companies(
+    company_1: str,
+    company_2: str
+) -> str:
+    """Generate a company comparison prompt."""
+
+    return f"""
+    Compare the financial performance of
+    {company_1} and {company_2}.
+
+    Include:
+    - Annual Revenue Growth
+    - Net Profit Margin
+    - Debt-to-Equity Ratio
+    - Latest Available Stock Price
+    - Reporting Currency
+    - Reporting Periods
+
+    Present results in a comparison table.
+    Mention differences in reporting currencies.
+    Avoid unsupported financial conclusions.
+    Use verified tool results.
+    """
 if __name__ == "__main__":
 
-    mcp.run(transport="stdio")
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "streamable-http"],
+        default="stdio"
+    )
+
+    args = parser.parse_args()
+
+    mcp.run(transport=args.transport)
+
