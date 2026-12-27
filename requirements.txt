@@ -11,3 +11,5 @@ yfinance
 pandas
 cachetools
 tenacity
+mcp[cli]>=1.12,<2
+langchain-mcp-adapters
